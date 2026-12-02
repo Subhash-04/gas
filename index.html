@@ -10,6 +10,8 @@
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <!-- Synthetic Physical Testing Dataset -->
+    <script src="synthetic_dataset.js"></script>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <!-- Font Awesome -->
@@ -818,84 +820,368 @@
             flex-shrink: 0;
         }
 
-        /* Demo Mode Banner */
-        .demo-banner {
-            background: rgba(139, 92, 246, 0.1);
-            border: 1px solid rgba(139, 92, 246, 0.3);
-            border-radius: 10px;
-            padding: 0.6rem 1rem;
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            font-size: 0.78rem;
-            color: var(--accent-purple);
-        }
-
-        .demo-banner i { font-size: 1rem; }
-
-        /* Simulation Label */
-        .sim-label {
-            background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(139,92,246,0.15));
-            border: 2px solid rgba(59,130,246,0.4);
+        /* Live Mode & Time-Range Simulation Control Bar */
+        .live-mode-bar {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.28);
             border-radius: 12px;
-            padding: 0.8rem 1.2rem;
+            padding: 0.7rem 1rem;
             margin-bottom: 1rem;
             display: flex;
             align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
         }
 
-        .sim-label-inner {
+        .live-mode-bar.sim-active {
+            background: rgba(59, 130, 246, 0.08);
+            border-color: rgba(59, 130, 246, 0.35);
+        }
+
+        .live-mode-info {
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: 0.65rem;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+        }
+
+        .live-mode-info i {
+            font-size: 1rem;
+            color: var(--accent-green);
+        }
+
+        .live-mode-bar.sim-active .live-mode-info i {
+            color: var(--accent-cyan);
+        }
+
+        .mode-switch {
+            display: flex;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 0.4rem 0.85rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.74rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .mode-btn:hover {
+            border-color: rgba(59, 130, 246, 0.4);
+            color: var(--text-primary);
+        }
+
+        .mode-btn.active {
+            background: rgba(16, 185, 129, 0.18);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+        }
+
+        .mode-btn.sim-btn.active {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: var(--accent-blue);
+            color: #60a5fa;
+        }
+
+        /* Time-Range Simulation Panel */
+        .time-sim-panel {
+            background: var(--bg-card);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            border-radius: 16px;
+            padding: 1.15rem 1.25rem;
+            margin-bottom: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .time-sim-panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #3b82f6, #06b6d4, #8b5cf6);
+        }
+
+        .sim-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .sim-title-group {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
             flex-wrap: wrap;
         }
 
         .sim-tag {
-            background: var(--accent-blue);
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
             color: white;
-            padding: 0.3rem 0.7rem;
+            padding: 0.25rem 0.65rem;
             border-radius: 6px;
-            font-size: 0.7rem;
+            font-size: 0.66rem;
             font-weight: 800;
-            letter-spacing: 1px;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
         }
 
-        .sim-name {
-            font-size: 1.1rem;
-            font-weight: 800;
+        .sim-presets {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 0.35rem 0.7rem;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .preset-btn:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        .preset-btn.active {
+            background: rgba(6, 182, 212, 0.18);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        .sim-range-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto auto;
+            gap: 0.75rem;
+            align-items: end;
+            margin-bottom: 0.9rem;
+            padding: 0.85rem;
+            background: rgba(10, 14, 26, 0.45);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .range-field label {
+            display: block;
+            font-size: 0.66rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 0.3rem;
+            font-weight: 600;
+        }
+
+        .range-field input[type="datetime-local"] {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.45rem 0.65rem;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            color-scheme: dark;
+        }
+
+        .range-field input[type="datetime-local"]:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+        }
+
+        .sim-snapshot-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            padding: 0.7rem 0.9rem;
+            border-radius: 10px;
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            margin-bottom: 0.85rem;
+        }
+
+        .sim-snapshot-strip.danger {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        .sim-snapshot-strip.warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+
+        .sim-time-readout {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+
+        .sim-action-readout {
+            font-size: 0.8rem;
+            font-weight: 600;
             color: var(--text-primary);
         }
 
-        .sim-desc {
-            font-size: 0.78rem;
-            color: var(--text-secondary);
+        .sim-stage-pill {
+            padding: 0.22rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: rgba(16, 185, 129, 0.18);
+            color: var(--accent-green);
         }
 
-        .mode-switch {
-            margin-left: auto;
+        .sim-playback-row {
             display: flex;
-            gap: 0.4rem;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.75rem;
         }
 
-        .mode-btn {
-            padding: 0.3rem 0.7rem;
-            border-radius: 6px;
-            border: 1px solid var(--border-color);
-            background: transparent;
-            color: var(--text-secondary);
+        .play-btn {
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            color: white;
+            border: none;
+            padding: 0.45rem 0.95rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.76rem;
             cursor: pointer;
-            font-size: 0.7rem;
-            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-family: 'Inter', sans-serif;
+            transition: transform 0.15s, opacity 0.2s;
+        }
+
+        .play-btn:hover { transform: translateY(-1px); opacity: 0.95; }
+        .play-btn.playing { background: linear-gradient(135deg, #f59e0b, #ef4444); }
+
+        .ctrl-icon-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 0.42rem 0.65rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.75rem;
             font-family: 'Inter', sans-serif;
             transition: all 0.2s;
         }
 
-        .mode-btn.active {
-            background: rgba(139, 92, 246, 0.2);
-            border-color: var(--accent-purple);
-            color: var(--accent-purple);
+        .ctrl-icon-btn:hover {
+            border-color: var(--accent-blue);
+            color: var(--text-primary);
+        }
+
+        .speed-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.4rem 0.55rem;
+            border-radius: 8px;
+            font-size: 0.74rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .speed-select option { background: #1a1f35; color: #f1f5f9; }
+
+        .scrubber-wrap {
+            flex: 1;
+            min-width: 220px;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .time-scrubber {
+            flex: 1;
+            accent-color: #06b6d4;
+            cursor: pointer;
+            height: 6px;
+        }
+
+        .scrubber-counter {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .stage-jump-row {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .stage-jump-label {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-right: 0.2rem;
+            font-weight: 600;
+        }
+
+        .stage-chip {
+            padding: 0.26rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .stage-chip:hover:not(:disabled) {
+            border-color: var(--accent-cyan);
+            color: var(--text-primary);
+            background: rgba(6, 182, 212, 0.12);
+        }
+
+        .stage-chip:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .stage-chip.active-stage {
+            border-color: var(--accent-blue);
+            background: rgba(59, 130, 246, 0.22);
+            color: #93c5fd;
+        }
+
+        @media (max-width: 900px) {
+            .sim-range-controls { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -906,15 +1192,6 @@
 
 <!-- Toast Notifications -->
 <div class="toast-container" id="toastContainer"></div>
-
-<!-- Simulation Scenario Label -->
-<div class="sim-label" id="simLabel" style="display:none;">
-    <div class="sim-label-inner">
-        <span class="sim-tag">SIMULATION TEST</span>
-        <span class="sim-name" id="simName"></span>
-        <span class="sim-desc" id="simDesc"></span>
-    </div>
-</div>
 
 <!-- Alert Banner -->
 <div class="alert-banner" id="alertBanner">
@@ -976,13 +1253,115 @@
         </div>
     </div>
 
-    <!-- Data Mode Banner -->
-    <div class="demo-banner" id="modeBanner">
-        <i class="fas fa-info-circle"></i>
-        <span id="modeText">Attempting to connect to ThingSpeak channel...</span>
+    <!-- Live Connection & Simulation Mode Bar -->
+    <div class="live-mode-bar" id="modeBanner">
+        <div class="live-mode-info">
+            <i class="fas fa-satellite-dish"></i>
+            <span id="modeText">Live ThingSpeak Channel 3560832 • Polling real-time ESP32 telemetry</span>
+        </div>
         <div class="mode-switch">
-            <button class="mode-btn active" id="btnLive" onclick="setMode('live')">📡 Live</button>
-            <button class="mode-btn" id="btnDemo" onclick="setMode('demo')">🧪 Demo</button>
+            <button class="mode-btn active" id="btnLive" onclick="setMode('live')">
+                <i class="fas fa-broadcast-tower"></i> Live ThingSpeak
+            </button>
+            <button class="mode-btn sim-btn" id="btnTimeSim" onclick="setMode('timesim')">
+                <i class="fas fa-history"></i> Time-Range Simulation (Testing Dataset)
+            </button>
+        </div>
+    </div>
+
+    <!-- Time-Range Simulation & Testing Phase Panel -->
+    <div class="time-sim-panel" id="timeSimPanel" style="display:none;">
+        <div class="sim-header-row">
+            <div class="sim-title-group">
+                <span class="sim-tag">TESTING PHASE • SYNTHETIC DATASET</span>
+                <span style="font-size:0.86rem; font-weight:700; color:var(--text-primary);">Date & Time-Range Simulation Model</span>
+                <span style="font-size:0.72rem; color:var(--text-muted);" id="datasetSummaryBadge">288 records • 15m interval</span>
+            </div>
+            <div class="sim-presets">
+                <button class="preset-btn active" id="presetYesterdayToday" onclick="applyDatePreset('yesterday_today')">Yesterday → Today (2 Days)</button>
+                <button class="preset-btn" id="presetToday" onclick="applyDatePreset('today')">Today (1 Day)</button>
+                <button class="preset-btn" id="presetYesterday" onclick="applyDatePreset('yesterday')">Yesterday (1 Day)</button>
+                <button class="preset-btn" id="presetAll" onclick="applyDatePreset('all3days')">Full 3-Day Cycle</button>
+            </div>
+        </div>
+
+        <div class="sim-range-controls">
+            <div class="range-field">
+                <label><i class="far fa-calendar-alt"></i> Start Date & Time</label>
+                <input type="datetime-local" id="simStartInput">
+            </div>
+            <div class="range-field">
+                <label><i class="far fa-calendar-check"></i> End Date & Time</label>
+                <input type="datetime-local" id="simEndInput">
+            </div>
+            <button class="btn-refresh" onclick="applyCustomDateRange()" style="height:36px;">
+                <i class="fas fa-filter"></i> Apply Range
+            </button>
+            <div style="display:flex; gap:0.4rem;">
+                <button class="ctrl-icon-btn" onclick="exportDataset('csv')" title="Export Selected Range as CSV">
+                    <i class="fas fa-file-csv"></i> CSV
+                </button>
+                <button class="ctrl-icon-btn" onclick="exportDataset('json')" title="Export Selected Range as JSON">
+                    <i class="fas fa-file-code"></i> JSON
+                </button>
+            </div>
+        </div>
+
+        <!-- Live Simulated Time & Physical Action Readout -->
+        <div class="sim-snapshot-strip" id="simSnapshotStrip">
+            <div style="display:flex; flex-direction:column; gap:0.2rem;">
+                <span class="sim-time-readout" id="simTimeReadout">--</span>
+                <span class="sim-action-readout" id="simActionReadout">Select a date range to begin simulation</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+                <span style="font-family:'JetBrains Mono', monospace; font-size:0.76rem; color:var(--text-secondary);" id="simMetricsInline">--</span>
+                <span class="sim-stage-pill" id="simStagePill">READY</span>
+            </div>
+        </div>
+
+        <!-- Playback & Scrubber -->
+        <div class="sim-playback-row">
+            <button class="play-btn" id="btnPlayPause" onclick="toggleSimPlayback()">
+                <i class="fas fa-play" id="playIcon"></i> <span id="playText">Play Simulation</span>
+            </button>
+            <button class="ctrl-icon-btn" onclick="stepSimulation(-9999)" title="Jump to Start">
+                <i class="fas fa-fast-backward"></i>
+            </button>
+            <button class="ctrl-icon-btn" onclick="stepSimulation(-1)" title="Previous Step (-15m)">
+                <i class="fas fa-step-backward"></i>
+            </button>
+            <button class="ctrl-icon-btn" onclick="stepSimulation(1)" title="Next Step (+15m)">
+                <i class="fas fa-step-forward"></i>
+            </button>
+            <button class="ctrl-icon-btn" onclick="stepSimulation(9999)" title="Jump to End">
+                <i class="fas fa-fast-forward"></i>
+            </button>
+            <select class="speed-select" id="simSpeedSelect" onchange="updateSimSpeed()" title="Playback Speed">
+                <option value="1200">1x Speed</option>
+                <option value="600" selected>2x Speed</option>
+                <option value="250">5x Speed</option>
+                <option value="100">10x Speed</option>
+            </select>
+            <div class="scrubber-wrap">
+                <input type="range" class="time-scrubber" id="timeScrubber" min="0" max="0" value="0" oninput="onScrubTime(this.value)">
+                <span class="scrubber-counter" id="scrubberCounter">0 / 0</span>
+            </div>
+        </div>
+
+        <!-- Quick Stage Jump Chips -->
+        <div class="stage-jump-row" id="stageJumpRow">
+            <span class="stage-jump-label"><i class="fas fa-bolt"></i> Jump to Stage:</span>
+            <button class="stage-chip" data-stage="full" onclick="jumpToStage('full')">🟢 Full (100%)</button>
+            <button class="stage-chip" data-stage="high" onclick="jumpToStage('high')">🟢 High (~85%)</button>
+            <button class="stage-chip" data-stage="good" onclick="jumpToStage('good')">🟢 Good (~70%)</button>
+            <button class="stage-chip" data-stage="moderate" onclick="jumpToStage('moderate')">🟡 Moderate (~50%)</button>
+            <button class="stage-chip" data-stage="low" onclick="jumpToStage('low')">🟠 Low (~30%)</button>
+            <button class="stage-chip" data-stage="critical" onclick="jumpToStage('critical')">🔴 Critical (≤15%)</button>
+            <button class="stage-chip" data-stage="near_empty" onclick="jumpToStage('near_empty')">🔴 Near Empty (~5%)</button>
+            <button class="stage-chip" data-stage="empty" onclick="jumpToStage('empty')">⚫ Empty (0%)</button>
+            <button class="stage-chip" data-stage="leak" onclick="jumpToStage('leak')">🚨 Gas Leak</button>
+            <button class="stage-chip" data-stage="leak_low" onclick="jumpToStage('leak_low')">🚨 Leak + Low</button>
+            <button class="stage-chip" data-stage="refill" onclick="jumpToStage('refill')">🔄 Refill (100%)</button>
         </div>
     </div>
 
@@ -1236,7 +1615,7 @@ const CONFIG = {
     avgDailyUsageKg: 0.35,         // kg/day for Indian household
 };
 
-let currentMode = 'live'; // 'live' or 'demo'
+let currentMode = 'live'; // 'live' or 'timesim'
 let refreshTimer = null;
 let totalReadings = 0;
 let totalAlerts = 0;
@@ -1245,6 +1624,8 @@ let historyData = { timestamps: [], weights: [], percentages: [], mqReadings: []
 let previousGasLevel = null;
 let autoRotate = true;
 let cutawayMode = false;
+let suppressToasts = false;
+let isLeak3D = false;
 
 // ==========================================
 //  BACKGROUND PARTICLES
@@ -1296,46 +1677,38 @@ function showToast(message, type = 'info') {
 }
 
 // ==========================================
-//  THINGSPEAK DATA FETCH
+//  THINGSPEAK DATA FETCH (LIVE CONNECTION)
 // ==========================================
 async function fetchThingSpeakData() {
-    const url = `https://api.thingspeak.com/channels/${CONFIG.channelId}/feeds.json?api_key=${CONFIG.readKey}&results=50`;
+    const url = `https://api.thingspeak.com/channels/${CONFIG.channelId}/feeds.json?api_key=${CONFIG.readKey}&results=100`;
     try {
         const resp = await fetch(url);
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = await resp.json();
 
         if (!data.feeds || data.feeds.length === 0) {
-            console.log('No feeds yet, switching to demo mode');
-            if (currentMode === 'live') {
-                setMode('demo');
-                showToast('No data on ThingSpeak yet — running demo simulation', 'warning');
-            }
+            setConnectionStatus(true, 'Live (No Entries)');
             return null;
         }
 
-        setConnectionStatus(true);
+        setConnectionStatus(true, `Live • Ch ${CONFIG.channelId}`);
         return data;
     } catch (err) {
         console.error('ThingSpeak fetch error:', err);
-        setConnectionStatus(false);
-        if (currentMode === 'live') {
-            showToast('ThingSpeak connection failed — switching to demo', 'warning');
-            setMode('demo');
-        }
+        setConnectionStatus(false, 'Offline');
         return null;
     }
 }
 
-function setConnectionStatus(online) {
+function setConnectionStatus(online, labelText) {
     const el = document.getElementById('connStatus');
     const text = document.getElementById('connText');
     if (online) {
         el.classList.remove('offline');
-        text.textContent = 'Connected';
+        text.textContent = labelText || 'Connected';
     } else {
         el.classList.add('offline');
-        text.textContent = 'Offline';
+        text.textContent = labelText || 'Offline';
     }
 }
 
@@ -1374,24 +1747,36 @@ function processThingSpeakData(data) {
 }
 
 function updateDashboard(weight, percentage, mqReading, leakStatus, timestamp) {
+    const pct = Math.max(0, Math.min(100, Number(percentage) || 0));
+
     // Weight
     document.getElementById('weightValue').innerHTML = `${weight.toFixed(1)}<span class="stat-unit">kg</span>`;
     const weightPct = Math.min((weight / CONFIG.fullCylinderWeight) * 100, 100);
-    document.getElementById('weightBar').style.width = weightPct + '%';
+    document.getElementById('weightBar').style.width = Math.max(0, weightPct) + '%';
 
     // Percentage
-    document.getElementById('pctValue').textContent = `${percentage.toFixed(0)}%`;
-    document.getElementById('pctBar').style.width = percentage + '%';
+    document.getElementById('pctValue').textContent = `${pct.toFixed(0)}%`;
+    document.getElementById('pctBar').style.width = pct + '%';
 
     const pctCard = document.getElementById('pctCard');
     const pctBadge = document.getElementById('pctBadge');
     pctCard.classList.remove('warning', 'danger');
-    if (percentage <= CONFIG.lowFuelThreshold) {
+    if (pct <= 0) {
+        pctCard.classList.add('danger');
+        pctBadge.textContent = 'EMPTY';
+        pctBadge.className = 'card-badge badge-danger';
+        document.getElementById('pctBar').style.background = 'var(--accent-red)';
+    } else if (pct <= CONFIG.lowFuelThreshold) {
         pctCard.classList.add('danger');
         pctBadge.textContent = 'LOW FUEL';
         pctBadge.className = 'card-badge badge-danger';
         document.getElementById('pctBar').style.background = 'var(--accent-red)';
-    } else if (percentage <= 30) {
+    } else if (pct <= 35) {
+        pctCard.classList.add('warning');
+        pctBadge.textContent = 'LOW / MOD';
+        pctBadge.className = 'card-badge badge-warning';
+        document.getElementById('pctBar').style.background = 'var(--accent-yellow)';
+    } else if (pct <= 60) {
         pctCard.classList.add('warning');
         pctBadge.textContent = 'MODERATE';
         pctBadge.className = 'card-badge badge-warning';
@@ -1427,21 +1812,22 @@ function updateDashboard(weight, percentage, mqReading, leakStatus, timestamp) {
 
     // Safety Status
     const isLeak = mqReading >= CONFIG.gasLeakThreshold || leakStatus === 1;
-    const isLowFuel = percentage <= CONFIG.lowFuelThreshold && percentage > 0;
-    updateSafetyStatus(isLeak, isLowFuel);
+    const isLowFuel = pct <= CONFIG.lowFuelThreshold;
+    updateSafetyStatus(isLeak, isLowFuel, pct <= 0);
 
     // Circular Gauge
-    updateCircularGauge(percentage);
+    updateCircularGauge(pct);
 
-    // Gauge info
-    const daysLeft = weight > 0 ? Math.round(weight / CONFIG.avgDailyUsageKg) : 0;
-    document.getElementById('daysLeft').textContent = daysLeft > 0 ? `~${daysLeft}d` : '--';
+    // Gauge info (cap refill calc cleanly even if ThingSpeak sends raw uncalibrated load value)
+    const effectiveWeight = weight > CONFIG.fullCylinderWeight ? (pct / 100) * CONFIG.fullCylinderWeight : Math.max(0, weight);
+    const daysLeft = effectiveWeight > 0 ? Math.round(effectiveWeight / CONFIG.avgDailyUsageKg) : 0;
+    document.getElementById('daysLeft').textContent = daysLeft > 0 ? `~${daysLeft}d` : '0d';
     document.getElementById('usageRate').textContent = `${CONFIG.avgDailyUsageKg} kg/d`;
-    const refillCost = ((CONFIG.fullCylinderWeight - weight) * CONFIG.lpgPricePerKg);
-    document.getElementById('refillPrice').textContent = refillCost > 0 ? `₹${refillCost.toFixed(0)}` : '₹0';
+    const refillCost = Math.max(0, (CONFIG.fullCylinderWeight - effectiveWeight) * CONFIG.lpgPricePerKg);
+    document.getElementById('refillPrice').textContent = `₹${refillCost.toFixed(0)}`;
 
     // 3D update
-    updateCylinder3D(percentage / 100);
+    updateCylinder3D(pct / 100, isLeak);
 
     // Alert banner
     const banner = document.getElementById('alertBanner');
@@ -1450,17 +1836,19 @@ function updateDashboard(weight, percentage, mqReading, leakStatus, timestamp) {
     if (isLeak) {
         banner.classList.add('gas-leak');
         alertText.textContent = '🚨 GAS LEAK DETECTED! MQ-2 reading: ' + mqReading.toFixed(0) + ' ppm — Take immediate action!';
-        if (!previousGasLevel || previousGasLevel === 'safe') {
+        if (!previousGasLevel || previousGasLevel === 'safe' || previousGasLevel === 'low') {
             totalAlerts++;
-            showToast('🚨 Gas leak detected! Take immediate action!', 'danger');
+            if (!suppressToasts) showToast('🚨 Gas leak detected! Take immediate action!', 'danger');
         }
         previousGasLevel = 'leak';
     } else if (isLowFuel) {
         banner.classList.add('low-fuel');
-        alertText.textContent = '⚠ LOW FUEL WARNING: Only ' + percentage.toFixed(0) + '% remaining — Book a refill now!';
+        alertText.textContent = pct <= 0
+            ? '⚫ CYLINDER EMPTY (0%) — Replace or refill LPG cylinder immediately!'
+            : '⚠ LOW FUEL WARNING: Only ' + pct.toFixed(0) + '% remaining — Book a refill now!';
         if (previousGasLevel !== 'low') {
             totalAlerts++;
-            showToast('⚠ Low fuel warning: ' + percentage.toFixed(0) + '% remaining', 'warning');
+            if (!suppressToasts) showToast('⚠ Low fuel warning: ' + pct.toFixed(0) + '% remaining', 'warning');
         }
         previousGasLevel = 'low';
     } else {
@@ -1472,11 +1860,13 @@ function updateDashboard(weight, percentage, mqReading, leakStatus, timestamp) {
     // Timestamp
     if (timestamp) {
         const d = new Date(timestamp);
-        document.getElementById('lastUpdate').textContent = d.toLocaleTimeString();
+        document.getElementById('lastUpdate').textContent = d.toLocaleString('en-IN', {
+            day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
     }
 }
 
-function updateSafetyStatus(isLeak, isLowFuel) {
+function updateSafetyStatus(isLeak, isLowFuel, isEmpty = false) {
     const indicator = document.getElementById('statusIndicator');
     const icon = document.getElementById('statusIcon');
     const iconI = document.getElementById('statusIconI');
@@ -1492,9 +1882,9 @@ function updateSafetyStatus(isLeak, isLowFuel) {
         indicator.className = 'status-indicator status-danger';
         icon.className = 'status-icon danger';
         iconI.className = 'fas fa-exclamation-triangle';
-        title.textContent = '🚨 GAS LEAK!';
+        title.textContent = isLowFuel ? '🚨 LEAK + LOW FUEL!' : '🚨 GAS LEAK!';
         title.style.color = 'var(--accent-red)';
-        desc.textContent = 'Combustible gas concentration above safe limits!';
+        desc.textContent = isLowFuel ? 'Gas leak detected & fuel <=15% — critical!' : 'Combustible gas concentration above safe limits!';
         badge.textContent = 'DANGER';
         badge.className = 'card-badge badge-danger';
         card.classList.add('danger');
@@ -1504,13 +1894,29 @@ function updateSafetyStatus(isLeak, isLowFuel) {
         lcd.style.color = 'var(--accent-red)';
         notify.textContent = 'SENT';
         notify.style.color = 'var(--accent-yellow)';
+    } else if (isEmpty) {
+        indicator.className = 'status-indicator status-danger';
+        icon.className = 'status-icon danger';
+        iconI.className = 'fas fa-battery-empty';
+        title.textContent = '⚫ Cylinder Empty';
+        title.style.color = 'var(--accent-red)';
+        desc.textContent = '0% fuel remaining — replace cylinder!';
+        badge.textContent = 'EMPTY';
+        badge.className = 'card-badge badge-danger';
+        card.classList.add('danger');
+        buzzer.textContent = 'BEEP';
+        buzzer.style.color = 'var(--accent-red)';
+        lcd.textContent = 'EMPTY';
+        lcd.style.color = 'var(--accent-red)';
+        notify.textContent = 'SENT';
+        notify.style.color = 'var(--accent-yellow)';
     } else if (isLowFuel) {
         indicator.className = 'status-indicator status-danger';
         icon.className = 'status-icon danger';
         iconI.className = 'fas fa-battery-quarter';
         title.textContent = '⚠ Low Fuel';
         title.style.color = 'var(--accent-yellow)';
-        desc.textContent = 'Fuel level below 15% — book a refill!';
+        desc.textContent = 'Fuel level <=15% — book a refill!';
         badge.textContent = 'WARNING';
         badge.className = 'card-badge badge-warning';
         card.classList.remove('danger');
@@ -1738,7 +2144,9 @@ function initCharts() {
 
 function updateCharts() {
     if (!weightChartInstance || !mqChartInstance) return;
-    const labels = historyData.timestamps.map(t => t.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }));
+    const labels = historyData.timestamps.map(t => t.toLocaleString('en-IN', {
+        day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+    }));
 
     weightChartInstance.data.labels = labels;
     weightChartInstance.data.datasets[0].data = historyData.weights;
@@ -1753,30 +2161,32 @@ function updateCharts() {
 // ==========================================
 //  3D CYLINDER (Three.js)
 // ==========================================
-let scene, camera, renderer, cylinderGroup, gasLevel3D, gasFluid, labelSprite;
+let scene, camera, renderer, cylinderGroup, gasLevel3D, gasFluid, leakCloudGroup, leakAlertLight;
 
 function init3D() {
     const canvas = document.getElementById('cylinder-canvas');
     const rect = canvas.getBoundingClientRect();
+    const width = rect.width || 600;
+    const height = rect.height || 350;
 
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0a0e1a);
 
-    camera = new THREE.PerspectiveCamera(45, rect.width / rect.height, 0.1, 100);
-    camera.position.set(3, 2.5, 4);
-    camera.lookAt(0, 0.5, 0);
+    camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
+    camera.position.set(2.8, 2.2, 4.3);
+    camera.lookAt(0, 0.75, 0);
 
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-    renderer.setSize(rect.width, rect.height);
+    renderer.setSize(width, height, false);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     // Lights
-    const ambient = new THREE.AmbientLight(0xffffff, 0.4);
+    const ambient = new THREE.AmbientLight(0xffffff, 0.45);
     scene.add(ambient);
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
     dirLight.position.set(5, 8, 5);
     dirLight.castShadow = true;
     scene.add(dirLight);
@@ -1789,6 +2199,10 @@ function init3D() {
     pointLight2.position.set(3, 1, -2);
     scene.add(pointLight2);
 
+    leakAlertLight = new THREE.PointLight(0xef4444, 0, 8);
+    leakAlertLight.position.set(0, 2.7, 0.8);
+    scene.add(leakAlertLight);
+
     // Ground
     const groundGeo = new THREE.CircleGeometry(3, 64);
     const groundMat = new THREE.MeshStandardMaterial({
@@ -1798,13 +2212,13 @@ function init3D() {
     });
     const ground = new THREE.Mesh(groundGeo, groundMat);
     ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -0.5;
+    ground.position.y = -0.68;
     ground.receiveShadow = true;
     scene.add(ground);
 
     // Grid
     const gridHelper = new THREE.GridHelper(6, 20, 0x1e293b, 0x1e293b);
-    gridHelper.position.y = -0.49;
+    gridHelper.position.y = -0.67;
     scene.add(gridHelper);
 
     // Cylinder Group
@@ -1846,7 +2260,7 @@ function init3D() {
     // Valve handle
     const handleGeo = new THREE.TorusGeometry(0.15, 0.03, 8, 16);
     const handle = new THREE.Mesh(handleGeo, valveMat);
-    handle.position.y = 2.55;
+    handle.position.y = 2.52;
     handle.rotation.x = Math.PI / 2;
     cylinderGroup.add(handle);
 
@@ -1869,13 +2283,13 @@ function init3D() {
     }
 
     // Gas fluid (inside — visible in transparent/cutaway mode)
-    const fluidGeo = new THREE.CylinderGeometry(0.55, 0.55, 2.2, 32);
+    const fluidGeo = new THREE.CylinderGeometry(0.54, 0.54, 2.2, 32);
     const fluidMat = new THREE.MeshStandardMaterial({
-        color: 0x3b82f6,
+        color: 0x06b6d4,
         transparent: true,
-        opacity: 0.6,
-        metalness: 0.1,
-        roughness: 0.5,
+        opacity: 0.72,
+        metalness: 0.15,
+        roughness: 0.35,
     });
     gasFluid = new THREE.Mesh(fluidGeo, fluidMat);
     gasFluid.position.y = 0.6;
@@ -1908,11 +2322,11 @@ function init3D() {
 
     // Level indicator (glowing stripe on side)
     gasLevel3D = new THREE.Group();
-    const indicatorGeo = new THREE.PlaneGeometry(0.08, 2.4);
+    const indicatorGeo = new THREE.PlaneGeometry(0.1, 2.4);
     const indicatorMat = new THREE.MeshBasicMaterial({
         color: 0x10b981,
         transparent: true,
-        opacity: 0.8,
+        opacity: 0.9,
         side: THREE.DoubleSide
     });
     const indicator = new THREE.Mesh(indicatorGeo, indicatorMat);
@@ -1920,13 +2334,34 @@ function init3D() {
     gasLevel3D.add(indicator);
     cylinderGroup.add(gasLevel3D);
 
+    // 3D Gas Leak Particle Cloud (around nozzle/top)
+    leakCloudGroup = new THREE.Group();
+    const leakColors = [0xef4444, 0xf97316, 0xfbbf24];
+    for (let i = 0; i < 18; i++) {
+        const pGeo = new THREE.SphereGeometry(0.045 + (i % 3) * 0.02, 10, 10);
+        const pMat = new THREE.MeshBasicMaterial({
+            color: leakColors[i % leakColors.length],
+            transparent: true,
+            opacity: 0.75
+        });
+        const p = new THREE.Mesh(pGeo, pMat);
+        p.userData = {
+            angle: (i / 18) * Math.PI * 2,
+            radius: 0.12 + (i % 4) * 0.12,
+            speed: 0.02 + (i % 5) * 0.008,
+            phase: i * 0.4
+        };
+        leakCloudGroup.add(p);
+    }
+    leakCloudGroup.visible = false;
+    cylinderGroup.add(leakCloudGroup);
+
     scene.add(cylinderGroup);
 
     // Mouse interaction
     let isDragging = false;
-    let previousMousePosition = { x: 0, y: 0 };
 
-    canvas.addEventListener('mousedown', (e) => { isDragging = true; autoRotate = false; });
+    canvas.addEventListener('mousedown', () => { isDragging = true; autoRotate = false; });
     canvas.addEventListener('mouseup', () => { isDragging = false; });
     canvas.addEventListener('mouseleave', () => { isDragging = false; });
     canvas.addEventListener('mousemove', (e) => {
@@ -1940,7 +2375,7 @@ function init3D() {
 
     canvas.addEventListener('wheel', (e) => {
         e.preventDefault();
-        camera.position.z = Math.max(2, Math.min(8, camera.position.z + e.deltaY * 0.005));
+        camera.position.z = Math.max(2.2, Math.min(8, camera.position.z + e.deltaY * 0.005));
     }, { passive: false });
 
     // Touch support
@@ -1963,42 +2398,63 @@ function init3D() {
 
 function animate3D() {
     requestAnimationFrame(animate3D);
-    if (autoRotate) {
-        cylinderGroup.rotation.y += 0.005;
+    if (autoRotate && cylinderGroup) {
+        cylinderGroup.rotation.y += 0.006;
     }
-    renderer.render(scene, camera);
+    if (isLeak3D && leakCloudGroup) {
+        const t = Date.now() * 0.004;
+        leakCloudGroup.visible = true;
+        leakCloudGroup.children.forEach(p => {
+            const d = p.userData;
+            const rise = ((t * 0.5 + d.phase) % 1.4);
+            p.position.y = 2.35 + rise;
+            const spread = d.radius + rise * 0.45;
+            p.position.x = Math.cos(d.angle + t * 0.6) * spread;
+            p.position.z = Math.sin(d.angle + t * 0.6) * spread;
+            p.material.opacity = Math.max(0.05, 0.85 * (1 - rise / 1.4));
+        });
+        if (leakAlertLight) {
+            leakAlertLight.intensity = 1.5 + Math.sin(t * 3) * 1.0;
+        }
+    } else if (leakCloudGroup) {
+        leakCloudGroup.visible = false;
+        if (leakAlertLight) leakAlertLight.intensity = 0;
+    }
+    if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+    }
 }
 
-function updateCylinder3D(level) {
+function updateCylinder3D(level, isLeak = false) {
+    isLeak3D = !!isLeak;
+    const clampedLevel = Math.max(0, Math.min(1, level));
+
     if (!gasLevel3D) return;
-    // Update the level indicator height
     const indicator = gasLevel3D.children[0];
     if (indicator) {
-        indicator.scale.y = Math.max(0.01, level);
-        indicator.position.y = -0.5 + level * 1.2;
+        indicator.scale.y = Math.max(0.01, clampedLevel);
+        indicator.position.y = -0.5 + clampedLevel * 1.2;
 
-        // Color based on level
-        if (level <= 0.15) {
+        if (isLeak || clampedLevel <= 0.15) {
             indicator.material.color.setHex(0xef4444);
-        } else if (level <= 0.30) {
+        } else if (clampedLevel <= 0.35) {
             indicator.material.color.setHex(0xf59e0b);
         } else {
             indicator.material.color.setHex(0x10b981);
         }
     }
 
-    // If cutaway mode, show gas fluid
-    if (gasFluid && cutawayMode) {
-        gasFluid.visible = true;
-        gasFluid.scale.y = Math.max(0.01, level);
-        gasFluid.position.y = -0.5 + level * 1.1;
+    if (gasFluid) {
+        gasFluid.visible = cutawayMode;
+        gasFluid.scale.y = Math.max(0.01, clampedLevel);
+        gasFluid.position.y = -0.5 + clampedLevel * 1.1;
 
-        if (level <= 0.15) {
+        if (isLeak || clampedLevel <= 0.15) {
             gasFluid.material.color.setHex(0xef4444);
-        } else if (level <= 0.30) {
+        } else if (clampedLevel <= 0.35) {
             gasFluid.material.color.setHex(0xf59e0b);
         } else {
-            gasFluid.material.color.setHex(0x3b82f6);
+            gasFluid.material.color.setHex(0x06b6d4);
         }
     }
 }
@@ -2036,7 +2492,7 @@ function setCylView(view) {
         camera.position.z = start.z + (target.z - start.z) * ease;
         cylinderGroup.rotation.x = start.rx + (target.rx - start.rx) * ease;
         cylinderGroup.rotation.y = start.ry + (target.ry - start.ry) * ease;
-        camera.lookAt(0, 0.5, 0);
+        camera.lookAt(0, 0.75, 0);
 
         if (t < 1) requestAnimationFrame(animateView);
     }
@@ -2051,12 +2507,11 @@ function toggleAutoRotate() {
 function toggleCutaway() {
     cutawayMode = !cutawayMode;
     if (cylinderGroup) {
-        // Make outer shell semi-transparent
         cylinderGroup.children.forEach(child => {
             if (child.material && child !== gasFluid && child !== gasLevel3D?.children[0]) {
                 if (cutawayMode) {
                     child.material.transparent = true;
-                    child.material.opacity = 0.3;
+                    child.material.opacity = 0.28;
                 } else {
                     child.material.transparent = false;
                     child.material.opacity = 1.0;
@@ -2072,126 +2527,355 @@ function toggleCutaway() {
 }
 
 // ==========================================
-//  DEMO MODE — Simulated Data
+//  TIME-RANGE SIMULATION ENGINE (SYNTHETIC TESTING DATASET)
 // ==========================================
-let demoInterval = null;
-let demoWeight = 9.5;
-let demoMQ = 120;
-let demoTime = Date.now() - 50 * 60000;
+let fullDataset = [];
+let filteredDataset = [];
+let simIndex = 0;
+let simPlayTimer = null;
+let simSpeedMs = 600;
+let activePreset = 'yesterday_today';
 
-function startDemoMode() {
-    if (demoInterval) clearInterval(demoInterval);
-
-    // Reset with initial simulated history
-    historyData = { timestamps: [], weights: [], percentages: [], mqReadings: [] };
-    let w = 12.0;
-    for (let i = 0; i < 30; i++) {
-        const t = new Date(Date.now() - (30 - i) * 60000);
-        w = Math.max(0, w - (Math.random() * 0.15 + 0.02));
-        const mq = 80 + Math.random() * 60 + (i > 25 ? Math.random() * 200 : 0);
-        const p = (w / CONFIG.fullCylinderWeight) * 100;
-        historyData.timestamps.push(t);
-        historyData.weights.push(parseFloat(w.toFixed(2)));
-        historyData.percentages.push(parseFloat(p.toFixed(1)));
-        historyData.mqReadings.push(parseFloat(mq.toFixed(0)));
-    }
-    demoWeight = w;
-
-    updateCharts();
-    updateDashboard(demoWeight, (demoWeight / CONFIG.fullCylinderWeight) * 100, demoMQ, 0, new Date().toISOString());
-
-    // Generate demo log
-    generateDemoLog();
-
-    demoInterval = setInterval(() => {
-        // Simulate slow weight decrease
-        demoWeight = Math.max(0, demoWeight - (Math.random() * 0.08 + 0.01));
-        // Simulate MQ fluctuation with occasional spikes
-        demoMQ = 80 + Math.random() * 50;
-        if (Math.random() > 0.92) demoMQ = 350 + Math.random() * 200; // occasional spike
-
-        const pct = (demoWeight / CONFIG.fullCylinderWeight) * 100;
-        const leak = demoMQ >= CONFIG.gasLeakThreshold ? 1 : 0;
-        const now = new Date();
-
-        historyData.timestamps.push(now);
-        historyData.weights.push(parseFloat(demoWeight.toFixed(2)));
-        historyData.percentages.push(parseFloat(pct.toFixed(1)));
-        historyData.mqReadings.push(parseFloat(demoMQ.toFixed(0)));
-
-        // Keep last 50
-        if (historyData.timestamps.length > 50) {
-            historyData.timestamps.shift();
-            historyData.weights.shift();
-            historyData.percentages.shift();
-            historyData.mqReadings.shift();
-        }
-
-        totalReadings++;
-        document.getElementById('totalReads').textContent = totalReadings;
-
-        updateDashboard(demoWeight, pct, demoMQ, leak, now.toISOString());
-        updateCharts();
-        generateDemoLog();
-        setConnectionStatus(true);
-    }, 3000);
+function toLocalDateTimeInputValue(date) {
+    const pad = n => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-function generateDemoLog() {
+function ensureDatasetLoaded() {
+    if (fullDataset.length === 0 && window.LPGDataset) {
+        fullDataset = window.LPGDataset.generate();
+        document.getElementById('datasetSummaryBadge').textContent = `${fullDataset.length} records • ${window.LPGDataset.INTERVAL_MINUTES}m interval`;
+    }
+}
+
+function applyDatePreset(preset) {
+    ensureDatasetLoaded();
+    activePreset = preset;
+
+    document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+    const presetMap = {
+        yesterday_today: 'presetYesterdayToday',
+        today: 'presetToday',
+        yesterday: 'presetYesterday',
+        all3days: 'presetAll'
+    };
+    if (presetMap[preset]) {
+        document.getElementById(presetMap[preset]).classList.add('active');
+    }
+
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 45, 0, 0);
+    const yesterdayStart = new Date(todayStart.getTime() - 24 * 60 * 60 * 1000);
+    const yesterdayEnd = new Date(todayStart.getTime() - 15 * 60 * 1000);
+    const twoDaysAgoStart = new Date(todayStart.getTime() - 2 * 24 * 60 * 60 * 1000);
+
+    let start, end;
+    switch (preset) {
+        case 'today':
+            start = todayStart; end = todayEnd; break;
+        case 'yesterday':
+            start = yesterdayStart; end = yesterdayEnd; break;
+        case 'all3days':
+            start = twoDaysAgoStart; end = todayEnd; break;
+        case 'yesterday_today':
+        default:
+            start = yesterdayStart; end = todayEnd; break;
+    }
+
+    document.getElementById('simStartInput').value = toLocalDateTimeInputValue(start);
+    document.getElementById('simEndInput').value = toLocalDateTimeInputValue(end);
+    loadFilteredRange(start.getTime(), end.getTime());
+}
+
+function applyCustomDateRange() {
+    ensureDatasetLoaded();
+    const startVal = document.getElementById('simStartInput').value;
+    const endVal = document.getElementById('simEndInput').value;
+    if (!startVal || !endVal) {
+        showToast('Please select both Start and End date & time', 'warning');
+        return;
+    }
+
+    const startMs = new Date(startVal).getTime();
+    const endMs = new Date(endVal).getTime();
+    if (isNaN(startMs) || isNaN(endMs) || startMs >= endMs) {
+        showToast('End date/time must be after Start date/time', 'warning');
+        return;
+    }
+
+    document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+    loadFilteredRange(startMs, endMs);
+}
+
+function loadFilteredRange(startMs, endMs) {
+    stopSimPlayback();
+    filteredDataset = window.LPGDataset.filterByRange(fullDataset, startMs, endMs);
+
+    if (filteredDataset.length === 0) {
+        showToast('No records in selected date/time range. Adjust dates within the 3-day test window.', 'warning');
+        return;
+    }
+
+    const scrubber = document.getElementById('timeScrubber');
+    scrubber.min = 0;
+    scrubber.max = filteredDataset.length - 1;
+
+    // Default to end of selected range so full range charts render immediately, while user can scrub or Play from start
+    simIndex = filteredDataset.length - 1;
+    scrubber.value = simIndex;
+
+    updateStageChipsAvailability();
+    renderSimulationFrame(simIndex, true);
+}
+
+const STAGE_MATCHERS = {
+    full: r => r.percentage >= 98 && r.id <= 105,
+    high: r => r.percentage >= 82 && r.percentage <= 88 && r.leak === 0,
+    good: r => r.percentage >= 67 && r.percentage <= 73 && r.leak === 0,
+    moderate: r => r.percentage >= 47 && r.percentage <= 53 && r.leak === 0,
+    low: r => r.percentage >= 27 && r.percentage <= 33 && r.leak === 0,
+    critical: r => r.percentage > 8 && r.percentage <= 15 && r.leak === 0,
+    near_empty: r => r.percentage > 0 && r.percentage <= 8 && r.leak === 0,
+    empty: r => r.percentage === 0,
+    leak: r => r.leak === 1 && r.percentage > 15,
+    leak_low: r => r.leak === 1 && r.percentage <= 15,
+    refill: r => r.percentage >= 99 && r.id > 200
+};
+
+function updateStageChipsAvailability() {
+    document.querySelectorAll('.stage-chip').forEach(chip => {
+        const key = chip.getAttribute('data-stage');
+        const matcher = STAGE_MATCHERS[key];
+        const exists = matcher ? filteredDataset.some(matcher) : false;
+        chip.disabled = !exists;
+    });
+}
+
+function jumpToStage(stageKey) {
+    const matcher = STAGE_MATCHERS[stageKey];
+    if (!matcher || filteredDataset.length === 0) return;
+
+    const foundIdx = filteredDataset.findIndex(matcher);
+    if (foundIdx === -1) {
+        showToast('That physical stage does not occur inside the selected time range.', 'warning');
+        return;
+    }
+
+    stopSimPlayback();
+    simIndex = foundIdx;
+    document.getElementById('timeScrubber').value = simIndex;
+    renderSimulationFrame(simIndex, false);
+}
+
+function renderSimulationFrame(idx, quiet = false) {
+    if (!filteredDataset.length) return;
+    simIndex = Math.max(0, Math.min(filteredDataset.length - 1, Number(idx)));
+    const rec = filteredDataset[simIndex];
+
+    suppressToasts = quiet;
+    updateDashboard(rec.weight, rec.percentage, rec.mq2, rec.leak, rec.timestamp);
+    suppressToasts = false;
+
+    // Update Time-Range Simulation Strip
+    const d = new Date(rec.timestamp);
+    const formattedTs = d.toLocaleString('en-IN', {
+        weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+    document.getElementById('simTimeReadout').textContent = `🕒 ${formattedTs}`;
+    document.getElementById('simActionReadout').textContent = `Physical Action: ${rec.action}`;
+    document.getElementById('simMetricsInline').textContent = `${rec.weight.toFixed(2)} kg • ${rec.percentage.toFixed(1)}% • ${rec.mq2} ppm`;
+
+    const pill = document.getElementById('simStagePill');
+    const strip = document.getElementById('simSnapshotStrip');
+    pill.textContent = rec.stage;
+    strip.classList.remove('danger', 'warning');
+
+    if (rec.leak === 1 || rec.percentage <= 0) {
+        strip.classList.add('danger');
+        pill.style.background = 'rgba(239,68,68,0.22)';
+        pill.style.color = 'var(--accent-red)';
+    } else if (rec.percentage <= 35) {
+        strip.classList.add('warning');
+        pill.style.background = 'rgba(245,158,11,0.22)';
+        pill.style.color = 'var(--accent-yellow)';
+    } else {
+        pill.style.background = 'rgba(16,185,129,0.18)';
+        pill.style.color = 'var(--accent-green)';
+    }
+
+    document.getElementById('scrubberCounter').textContent = `${simIndex + 1} / ${filteredDataset.length}`;
+
+    // Highlight matching stage chip
+    document.querySelectorAll('.stage-chip').forEach(chip => {
+        const key = chip.getAttribute('data-stage');
+        const matcher = STAGE_MATCHERS[key];
+        chip.classList.toggle('active-stage', !!(matcher && matcher(rec)));
+    });
+
+    // Update progressive charts from start of selected range up to simIndex
+    const activeSlice = filteredDataset.slice(0, simIndex + 1);
+    historyData = {
+        timestamps: activeSlice.map(r => new Date(r.timestamp)),
+        weights: activeSlice.map(r => r.weight),
+        percentages: activeSlice.map(r => r.percentage),
+        mqReadings: activeSlice.map(r => r.mq2)
+    };
+    updateCharts();
+    updateReadingsLogFromSim(activeSlice);
+
+    totalReadings = activeSlice.length;
+    document.getElementById('totalReads').textContent = totalReadings;
+}
+
+function updateReadingsLogFromSim(records) {
     const log = document.getElementById('readingsLog');
-    const count = historyData.timestamps.length;
-    document.getElementById('logCount').textContent = `${count} entries`;
+    const reversed = [...records].reverse().slice(0, 50);
+    document.getElementById('logCount').textContent = `${records.length} simulated entries`;
 
     let html = '';
-    for (let i = count - 1; i >= Math.max(0, count - 30); i--) {
-        const w = historyData.weights[i];
-        const p = historyData.percentages[i];
-        const m = historyData.mqReadings[i];
-        const t = historyData.timestamps[i].toLocaleString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', day: '2-digit', month: 'short' });
+    reversed.forEach(r => {
+        const t = new Date(r.timestamp).toLocaleString('en-IN', {
+            hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short'
+        });
 
         let statusClass = 'safe', statusText = 'OK';
-        if (m >= CONFIG.gasLeakThreshold) { statusClass = 'danger'; statusText = 'LEAK!'; }
-        else if (p <= CONFIG.lowFuelThreshold && p > 0) { statusClass = 'warning'; statusText = 'LOW'; }
+        if (r.leak === 1 || r.mq2 >= CONFIG.gasLeakThreshold) { statusClass = 'danger'; statusText = 'LEAK!'; }
+        else if (r.percentage <= 0) { statusClass = 'danger'; statusText = 'EMPTY'; }
+        else if (r.percentage <= CONFIG.lowFuelThreshold) { statusClass = 'warning'; statusText = 'LOW'; }
 
-        html += `<div class="log-entry">
+        html += `<div class="log-entry" title="${r.action}">
             <span class="time">${t}</span>
-            <span class="weight">${w.toFixed(1)} kg</span>
-            <span class="pct">${p.toFixed(0)}%</span>
-            <span class="mq">${m.toFixed(0)} ppm</span>
+            <span class="weight">${r.weight.toFixed(2)} kg</span>
+            <span class="pct">${r.percentage.toFixed(0)}%</span>
+            <span class="mq">${r.mq2} ppm</span>
             <span class="log-status ${statusClass}">${statusText}</span>
         </div>`;
-    }
+    });
     log.innerHTML = html;
 }
 
-function stopDemoMode() {
-    if (demoInterval) {
-        clearInterval(demoInterval);
-        demoInterval = null;
+function onScrubTime(val) {
+    stopSimPlayback();
+    renderSimulationFrame(parseInt(val, 10), true);
+}
+
+function stepSimulation(delta) {
+    if (!filteredDataset.length) return;
+    stopSimPlayback();
+    const target = Math.max(0, Math.min(filteredDataset.length - 1, simIndex + delta));
+    document.getElementById('timeScrubber').value = target;
+    renderSimulationFrame(target, true);
+}
+
+function toggleSimPlayback() {
+    if (simPlayTimer) {
+        stopSimPlayback();
+        return;
+    }
+    if (!filteredDataset.length) return;
+
+    // If already at the end of range, restart from index 0
+    if (simIndex >= filteredDataset.length - 1) {
+        simIndex = 0;
+        document.getElementById('timeScrubber').value = 0;
+        renderSimulationFrame(0, true);
+    }
+
+    const btn = document.getElementById('btnPlayPause');
+    btn.classList.add('playing');
+    document.getElementById('playIcon').className = 'fas fa-pause';
+    document.getElementById('playText').textContent = 'Pause';
+
+    simPlayTimer = setInterval(() => {
+        if (simIndex >= filteredDataset.length - 1) {
+            stopSimPlayback();
+            showToast('Time-range simulation playback completed', 'success');
+            return;
+        }
+        simIndex++;
+        document.getElementById('timeScrubber').value = simIndex;
+        renderSimulationFrame(simIndex, true);
+    }, simSpeedMs);
+}
+
+function stopSimPlayback() {
+    if (simPlayTimer) {
+        clearInterval(simPlayTimer);
+        simPlayTimer = null;
+    }
+    const btn = document.getElementById('btnPlayPause');
+    if (btn) {
+        btn.classList.remove('playing');
+        document.getElementById('playIcon').className = 'fas fa-play';
+        document.getElementById('playText').textContent = 'Play Simulation';
     }
 }
 
+function updateSimSpeed() {
+    simSpeedMs = parseInt(document.getElementById('simSpeedSelect').value, 10) || 600;
+    if (simPlayTimer) {
+        stopSimPlayback();
+        toggleSimPlayback();
+    }
+}
+
+function exportDataset(format) {
+    const records = filteredDataset.length ? filteredDataset : fullDataset;
+    if (!records.length) return;
+
+    let content, mime, ext;
+    if (format === 'csv') {
+        content = window.LPGDataset.toCSV(records);
+        mime = 'text/csv;charset=utf-8;';
+        ext = 'csv';
+    } else {
+        content = JSON.stringify(records, null, 2);
+        mime = 'application/json;charset=utf-8;';
+        ext = 'json';
+    }
+
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `lpg_synthetic_dataset_${records.length}pts.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast(`Exported ${records.length} records as ${ext.toUpperCase()}`, 'success');
+}
+
 // ==========================================
-//  MODE SWITCHING
+//  MODE SWITCHING (LIVE THINGSPEAK / TIME-RANGE SIMULATION)
 // ==========================================
 function setMode(mode) {
     currentMode = mode;
-    document.getElementById('btnLive').classList.toggle('active', mode === 'live');
-    document.getElementById('btnDemo').classList.toggle('active', mode === 'demo');
+    const isSim = mode === 'timesim';
 
-    if (mode === 'demo') {
+    document.getElementById('btnLive').classList.toggle('active', !isSim);
+    document.getElementById('btnTimeSim').classList.toggle('active', isSim);
+    document.getElementById('modeBanner').classList.toggle('sim-active', isSim);
+    document.getElementById('timeSimPanel').style.display = isSim ? 'block' : 'none';
+
+    if (isSim) {
         stopLivePolling();
-        document.getElementById('modeText').textContent = '🧪 Demo simulation mode — generating sample data';
-        document.getElementById('modeBanner').style.borderColor = 'rgba(139,92,246,0.3)';
-        document.getElementById('modeBanner').style.background = 'rgba(139,92,246,0.1)';
-        startDemoMode();
+        document.getElementById('modeText').textContent = 'Time-Range Simulation Active • Testing Phase Dataset integrated with 3D & Charts (Live ThingSpeak ready)';
+        document.getElementById('weightBadge').textContent = '⏱ SIMULATED';
+        document.getElementById('mqChartBadge').textContent = '⏱ TIME RANGE';
+        applyDatePreset(activePreset || 'yesterday_today');
+        // Keep ThingSpeak connection status checked cleanly in background
+        fetchThingSpeakData();
     } else {
-        stopDemoMode();
-        document.getElementById('modeText').textContent = '📡 Live mode — fetching from ThingSpeak channel ' + CONFIG.channelId;
-        document.getElementById('modeBanner').style.borderColor = 'rgba(16,185,129,0.3)';
-        document.getElementById('modeBanner').style.background = 'rgba(16,185,129,0.1)';
+        stopSimPlayback();
+        document.getElementById('modeText').textContent = `Live ThingSpeak Channel ${CONFIG.channelId} • Polling real-time ESP32 telemetry`;
+        document.getElementById('weightBadge').textContent = '● LIVE';
+        document.getElementById('mqChartBadge').textContent = '● LIVE';
         startLivePolling();
     }
+    setTimeout(handleResize, 50);
 }
 
 // ==========================================
@@ -2199,7 +2883,7 @@ function setMode(mode) {
 // ==========================================
 async function pollLive() {
     const data = await fetchThingSpeakData();
-    if (data) {
+    if (data && currentMode === 'live') {
         processThingSpeakData(data);
     }
 }
@@ -2227,8 +2911,12 @@ function manualRefresh() {
 
     if (currentMode === 'live') {
         pollLive();
+        showToast('Live ThingSpeak data refreshed', 'success');
+    } else {
+        fetchThingSpeakData();
+        renderSimulationFrame(simIndex, true);
+        showToast('Simulation view & live status refreshed', 'success');
     }
-    showToast('Data refreshed', 'success');
 }
 
 function toggleConfig() {
@@ -2267,9 +2955,11 @@ function handleResize() {
     if (renderer && camera) {
         const canvas = document.getElementById('cylinder-canvas');
         const rect = canvas.getBoundingClientRect();
-        renderer.setSize(rect.width, rect.height);
-        camera.aspect = rect.width / rect.height;
-        camera.updateProjectionMatrix();
+        if (rect.width > 0 && rect.height > 0) {
+            renderer.setSize(rect.width, rect.height, false);
+            camera.aspect = rect.width / rect.height;
+            camera.updateProjectionMatrix();
+        }
     }
 }
 
@@ -2280,8 +2970,9 @@ window.addEventListener('load', () => {
     initParticles();
     initCharts();
     init3D();
+    ensureDatasetLoaded();
 
-    // Start in live mode — will auto-switch to demo if no data
+    // Start in Live ThingSpeak connection mode (no Demo Mode)
     setMode('live');
 
     // Uptime ticker
@@ -2289,192 +2980,6 @@ window.addEventListener('load', () => {
 });
 
 window.addEventListener('resize', handleResize);
-
-// ==========================================
-//  SIMULATION SCENARIO ENGINE
-// ==========================================
-const SCENARIOS = {
-    'full': {
-        name: '🟢 Full Cylinder (100%)',
-        desc: 'Freshly refilled LPG cylinder at maximum capacity — 14.2 kg',
-        weight: 14.2, pct: 100, mq: 78, leak: 0
-    },
-    '85': {
-        name: '🟢 High Level (85%)',
-        desc: 'Cylinder well-stocked with ample fuel remaining — 12.07 kg',
-        weight: 12.07, pct: 85, mq: 85, leak: 0
-    },
-    '70': {
-        name: '🟢 Good Level (70%)',
-        desc: 'Regular usage level, over two-thirds fuel remaining — 9.94 kg',
-        weight: 9.94, pct: 70, mq: 95, leak: 0
-    },
-    '50': {
-        name: '🟡 Moderate Level (50%)',
-        desc: 'Half-way through cylinder — 7.1 kg remaining',
-        weight: 7.1, pct: 50, mq: 115, leak: 0
-    },
-    '30': {
-        name: '🟠 Low Level (30%)',
-        desc: 'Fuel running low — consider booking a refill — 4.26 kg',
-        weight: 4.26, pct: 30, mq: 125, leak: 0
-    },
-    '15': {
-        name: '🔴 Critical Threshold (15%)',
-        desc: 'At the low-fuel alert threshold — buzzer & notification triggered — 2.13 kg',
-        weight: 2.13, pct: 15, mq: 105, leak: 0
-    },
-    '5': {
-        name: '🔴 Near Empty (5%)',
-        desc: 'Cylinder almost depleted — urgent refill required — 0.71 kg',
-        weight: 0.71, pct: 5, mq: 92, leak: 0
-    },
-    'empty': {
-        name: '⚫ Empty Cylinder (0%)',
-        desc: 'Cylinder fully depleted — no fuel remaining',
-        weight: 0, pct: 0, mq: 80, leak: 0
-    },
-    'gas_leak': {
-        name: '🚨 GAS LEAK DETECTED',
-        desc: 'MQ-2 sensor reading above 400 ppm threshold — DANGER — immediate action required',
-        weight: 10.0, pct: 70, mq: 680, leak: 1
-    },
-    'gas_leak_low': {
-        name: '🚨 GAS LEAK + LOW FUEL',
-        desc: 'Critical dual alert — gas leak detected with fuel below 15%',
-        weight: 1.42, pct: 10, mq: 560, leak: 1
-    },
-    'normal': {
-        name: '✅ Normal Operation',
-        desc: 'Standard household cooking operation — all systems safe',
-        weight: 11.5, pct: 81, mq: 105, leak: 0
-    }
-};
-
-function loadScenario(scenarioKey) {
-    const s = SCENARIOS[scenarioKey];
-    if (!s) { console.warn('Unknown scenario:', scenarioKey); return; }
-
-    // Stop any running modes
-    stopDemoMode();
-    stopLivePolling();
-
-    // Hide demo banner, show sim label
-    document.getElementById('modeBanner').style.display = 'none';
-
-    const simLabel = document.getElementById('simLabel');
-    simLabel.style.display = 'flex';
-    document.getElementById('simName').textContent = s.name;
-    document.getElementById('simDesc').textContent = s.desc;
-
-    // Color the sim label based on severity
-    if (s.leak === 1) {
-        simLabel.style.background = 'linear-gradient(135deg, rgba(239,68,68,0.15), rgba(249,115,22,0.15))';
-        simLabel.style.borderColor = 'rgba(239,68,68,0.5)';
-        document.querySelector('.sim-tag').style.background = '#ef4444';
-    } else if (s.pct <= 15) {
-        simLabel.style.background = 'linear-gradient(135deg, rgba(239,68,68,0.12), rgba(245,158,11,0.12))';
-        simLabel.style.borderColor = 'rgba(239,68,68,0.4)';
-        document.querySelector('.sim-tag').style.background = '#ef4444';
-    } else if (s.pct <= 30) {
-        simLabel.style.background = 'linear-gradient(135deg, rgba(249,115,22,0.12), rgba(245,158,11,0.12))';
-        simLabel.style.borderColor = 'rgba(249,115,22,0.4)';
-        document.querySelector('.sim-tag').style.background = '#f97316';
-    } else if (s.pct <= 50) {
-        simLabel.style.background = 'linear-gradient(135deg, rgba(245,158,11,0.1), rgba(234,179,8,0.1))';
-        simLabel.style.borderColor = 'rgba(245,158,11,0.35)';
-        document.querySelector('.sim-tag').style.background = '#f59e0b';
-    } else {
-        simLabel.style.background = 'linear-gradient(135deg, rgba(16,185,129,0.1), rgba(6,182,212,0.1))';
-        simLabel.style.borderColor = 'rgba(16,185,129,0.35)';
-        document.querySelector('.sim-tag').style.background = '#10b981';
-    }
-
-    // Generate realistic history data for charts
-    generateScenarioHistory(s);
-
-    // Update dashboard
-    updateDashboard(s.weight, s.pct, s.mq, s.leak, new Date().toISOString());
-    updateCharts();
-    generateScenarioLog(s);
-
-    // Set connection status
-    setConnectionStatus(true);
-    document.getElementById('connText').textContent = 'Simulation';
-
-    totalReadings = historyData.timestamps.length;
-    document.getElementById('totalReads').textContent = totalReadings;
-}
-
-function generateScenarioHistory(scenario) {
-    historyData = { timestamps: [], weights: [], percentages: [], mqReadings: [] };
-    const points = 40;
-    const startWeight = Math.min(14.2, scenario.weight + (Math.random() * 2 + 1));
-
-    for (let i = 0; i < points; i++) {
-        const t = new Date(Date.now() - (points - i) * 15 * 60000); // 15 min intervals
-        const progress = i / (points - 1);
-        const w = startWeight + (scenario.weight - startWeight) * progress + (Math.random() * 0.08 - 0.04);
-        const clampedW = Math.max(0, Math.min(14.2, w));
-        const p = (clampedW / CONFIG.fullCylinderWeight) * 100;
-
-        // MQ readings: normally low, but spike near the end if it's a leak scenario
-        let mq = 70 + Math.random() * 40;
-        if (scenario.leak === 1 && i > points * 0.7) {
-            mq = 200 + (scenario.mq - 200) * ((i - points * 0.7) / (points * 0.3)) + Math.random() * 50;
-        }
-
-        historyData.timestamps.push(t);
-        historyData.weights.push(parseFloat(clampedW.toFixed(2)));
-        historyData.percentages.push(parseFloat(p.toFixed(1)));
-        historyData.mqReadings.push(parseFloat(Math.max(0, mq).toFixed(0)));
-    }
-}
-
-function generateScenarioLog(scenario) {
-    const log = document.getElementById('readingsLog');
-    const count = historyData.timestamps.length;
-    document.getElementById('logCount').textContent = `${count} entries`;
-
-    let html = '';
-    for (let i = count - 1; i >= Math.max(0, count - 25); i--) {
-        const w = historyData.weights[i];
-        const p = historyData.percentages[i];
-        const m = historyData.mqReadings[i];
-        const t = historyData.timestamps[i].toLocaleString('en-IN', {
-            hour: '2-digit', minute: '2-digit', second: '2-digit',
-            day: '2-digit', month: 'short'
-        });
-
-        let statusClass = 'safe', statusText = 'OK';
-        if (m >= CONFIG.gasLeakThreshold) { statusClass = 'danger'; statusText = 'LEAK!'; }
-        else if (p <= CONFIG.lowFuelThreshold && p > 0) { statusClass = 'warning'; statusText = 'LOW'; }
-        else if (p <= 0) { statusClass = 'danger'; statusText = 'EMPTY'; }
-
-        html += `<div class="log-entry">
-            <span class="time">${t}</span>
-            <span class="weight">${w.toFixed(1)} kg</span>
-            <span class="pct">${p.toFixed(0)}%</span>
-            <span class="mq">${m.toFixed(0)} ppm</span>
-            <span class="log-status ${statusClass}">${statusText}</span>
-        </div>`;
-    }
-    log.innerHTML = html;
-}
-
-// URL parameter check — load scenario from ?sim=NAME
-(function checkSimParam() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const sim = urlParams.get('sim');
-    if (sim && SCENARIOS[sim]) {
-        // Override the normal init
-        window.addEventListener('load', () => {
-            setTimeout(() => {
-                loadScenario(sim);
-            }, 800);
-        });
-    }
-})();
 </script>
 </body>
 </html>
