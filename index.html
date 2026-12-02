@@ -1402,7 +1402,7 @@
         <!-- Gas Percentage -->
         <div class="card pct-card" id="pctCard">
             <div class="card-header">
-                <div class="card-title"><i class="fas fa-tachometer-alt"></i> Fuel Remaining</div>
+                <div class="card-title"><i class="fas fa-tachometer-alt"></i> Gas Remaining</div>
                 <span class="card-badge badge-safe" id="pctBadge">NORMAL</span>
             </div>
             <div class="stat-value" id="pctValue">--%</div>
@@ -1417,10 +1417,10 @@
             </div>
         </div>
 
-        <!-- MQ-2 Gas Sensor -->
+        <!-- MQ-6 Gas Sensor -->
         <div class="card mq-card" id="mqCard">
             <div class="card-header">
-                <div class="card-title"><i class="fas fa-smog"></i> MQ-2 Gas Sensor</div>
+                <div class="card-title"><i class="fas fa-smog"></i> MQ-6 Gas Sensor</div>
                 <span class="card-badge badge-safe" id="mqBadge">SAFE</span>
             </div>
             <div class="stat-value" id="mqValue">--<span class="stat-unit">ppm</span></div>
@@ -1447,7 +1447,7 @@
                 </div>
                 <div class="status-text">
                     <h3 id="statusTitle">System Normal</h3>
-                    <p id="statusDesc">No gas leak detected • Fuel level adequate</p>
+                    <p id="statusDesc">No gas leak detected • Gas level adequate</p>
                 </div>
             </div>
             <div style="margin-top:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
@@ -1489,7 +1489,7 @@
         <!-- Circular Gauge -->
         <div class="card gauge-section">
             <div class="card-header" style="width:100%;">
-                <div class="card-title"><i class="fas fa-gas-pump"></i> Fuel Gauge</div>
+                <div class="card-title"><i class="fas fa-gas-pump"></i> Gas Gauge</div>
                 <span class="card-badge badge-safe" id="gaugeBadge">ADEQUATE</span>
             </div>
             <div class="circular-gauge">
@@ -1502,7 +1502,7 @@
                 </svg>
                 <div class="gauge-center">
                     <div class="gauge-value" id="gaugeValue">0<span style="font-size:1.2rem;">%</span></div>
-                    <div class="gauge-label">Fuel Level</div>
+                    <div class="gauge-label">Gas Level</div>
                 </div>
             </div>
             <div class="gauge-info">
@@ -1530,7 +1530,7 @@
     <div class="row-charts">
         <div class="card">
             <div class="card-header">
-                <div class="card-title"><i class="fas fa-chart-line"></i> Weight & Fuel History</div>
+                <div class="card-title"><i class="fas fa-chart-line"></i> Weight & Gas History</div>
                 <span class="card-badge" style="background:rgba(6,182,212,0.15); color:var(--accent-cyan);">TREND</span>
             </div>
             <div class="chart-container">
@@ -1539,7 +1539,7 @@
         </div>
         <div class="card">
             <div class="card-header">
-                <div class="card-title"><i class="fas fa-chart-area"></i> MQ-2 Gas Readings</div>
+                <div class="card-title"><i class="fas fa-chart-area"></i> MQ-6 Gas Readings</div>
                 <span class="card-badge badge-live" id="mqChartBadge">● LIVE</span>
             </div>
             <div class="chart-container">
@@ -1555,7 +1555,7 @@
             <span class="card-badge" style="background:rgba(255,255,255,0.05); color:var(--text-muted);" id="logCount">0 entries</span>
         </div>
         <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr auto; gap:0.5rem; padding:0.5rem 0.75rem; border-bottom:1px solid var(--border-color); font-size:0.65rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">
-            <span>Timestamp</span><span>Weight</span><span>Percentage</span><span>MQ-2</span><span>Status</span>
+            <span>Timestamp</span><span>Weight</span><span>Percentage</span><span>MQ-6</span><span>Status</span>
         </div>
         <div class="readings-log" id="readingsLog">
             <div style="text-align:center; padding:2rem; color:var(--text-muted); font-size:0.8rem;">
@@ -1607,7 +1607,7 @@
 
     <!-- Footer -->
     <div class="footer">
-        <p>🔥 LPG Gas Safety & Consumption Monitoring System &mdash; Powered by <strong>ESP32</strong> + <strong>MQ-2</strong> + <strong>HX711</strong> + <strong>ThingSpeak</strong></p>
+        <p>🔥 LPG Gas Safety & Consumption Monitoring System &mdash; Powered by <strong>ESP32</strong> + <strong>MQ-6</strong> + <strong>HX711</strong> + <strong>ThingSpeak</strong></p>
         <p style="margin-top:0.3rem;">Channel ID: <code>3560832</code> &bull; Auto-refresh every <span id="footerInterval">15</span>s &bull; <a href="https://thingspeak.com/channels/3560832" target="_blank">View on ThingSpeak ↗</a></p>
     </div>
 
@@ -1782,7 +1782,7 @@ function updateDashboard(weight, percentage, mqReading, leakStatus, timestamp) {
         document.getElementById('pctBar').style.background = 'var(--accent-red)';
     } else if (pct <= CONFIG.lowFuelThreshold) {
         pctCard.classList.add('danger');
-        pctBadge.textContent = 'LOW FUEL';
+        pctBadge.textContent = 'LOW GAS';
         pctBadge.className = 'card-badge badge-danger';
         document.getElementById('pctBar').style.background = 'var(--accent-red)';
     } else if (pct <= 35) {
@@ -1801,7 +1801,7 @@ function updateDashboard(weight, percentage, mqReading, leakStatus, timestamp) {
         document.getElementById('pctBar').style.background = 'var(--accent-green)';
     }
 
-    // MQ-2 Sensor
+    // MQ-6 Sensor
     document.getElementById('mqValue').innerHTML = `${mqReading.toFixed(0)}<span class="stat-unit">ppm</span>`;
     const mqPct = Math.min((mqReading / 1000) * 100, 100);
     document.getElementById('mqBar').style.width = mqPct + '%';
@@ -1849,7 +1849,7 @@ function updateDashboard(weight, percentage, mqReading, leakStatus, timestamp) {
     banner.className = 'alert-banner';
     if (isLeak) {
         banner.classList.add('gas-leak');
-        alertText.textContent = '🚨 GAS LEAK DETECTED! MQ-2 reading: ' + mqReading.toFixed(0) + ' ppm — Take immediate action!';
+        alertText.textContent = '🚨 GAS LEAK DETECTED! MQ-6 reading: ' + mqReading.toFixed(0) + ' ppm — Take immediate action!';
         if (!previousGasLevel || previousGasLevel === 'safe' || previousGasLevel === 'low') {
             totalAlerts++;
             if (!suppressToasts) showToast('🚨 Gas leak detected! Take immediate action!', 'danger');
@@ -1859,10 +1859,10 @@ function updateDashboard(weight, percentage, mqReading, leakStatus, timestamp) {
         banner.classList.add('low-fuel');
         alertText.textContent = pct <= 0
             ? '⚫ CYLINDER EMPTY (0%) — Replace or refill LPG cylinder immediately!'
-            : '⚠ LOW FUEL WARNING: Only ' + pct.toFixed(0) + '% remaining — Book a refill now!';
+            : '⚠ LOW GAS WARNING: Only ' + pct.toFixed(0) + '% remaining — Book a refill now!';
         if (previousGasLevel !== 'low') {
             totalAlerts++;
-            if (!suppressToasts) showToast('⚠ Low fuel warning: ' + pct.toFixed(0) + '% remaining', 'warning');
+            if (!suppressToasts) showToast('⚠ Low gas warning: ' + pct.toFixed(0) + '% remaining', 'warning');
         }
         previousGasLevel = 'low';
     } else {
@@ -1893,9 +1893,9 @@ function updateSafetyStatus(isLeak, isLowFuel, isEmpty = false) {
         indicator.className = 'status-indicator status-danger';
         icon.className = 'status-icon danger';
         iconI.className = 'fas fa-exclamation-triangle';
-        title.textContent = isLowFuel ? '🚨 LEAK + LOW FUEL!' : '🚨 GAS LEAK!';
+        title.textContent = isLowFuel ? '🚨 LEAK + LOW GAS!' : '🚨 GAS LEAK!';
         title.style.color = 'var(--accent-red)';
-        desc.textContent = isLowFuel ? 'Gas leak detected & fuel <=15% — critical!' : 'Combustible gas concentration above safe limits!';
+        desc.textContent = isLowFuel ? 'Gas leak detected & gas <=15% — critical!' : 'Combustible gas concentration above safe limits!';
         badge.textContent = 'DANGER';
         badge.className = 'card-badge badge-danger';
         card.classList.add('danger');
@@ -1911,7 +1911,7 @@ function updateSafetyStatus(isLeak, isLowFuel, isEmpty = false) {
         iconI.className = 'fas fa-battery-empty';
         title.textContent = '⚫ Cylinder Empty';
         title.style.color = 'var(--accent-red)';
-        desc.textContent = '0% fuel remaining — replace cylinder!';
+        desc.textContent = '0% gas remaining — replace cylinder!';
         badge.textContent = 'EMPTY';
         badge.className = 'card-badge badge-danger';
         card.classList.add('danger');
@@ -1925,9 +1925,9 @@ function updateSafetyStatus(isLeak, isLowFuel, isEmpty = false) {
         indicator.className = 'status-indicator status-danger';
         icon.className = 'status-icon danger';
         iconI.className = 'fas fa-battery-quarter';
-        title.textContent = '⚠ Low Fuel';
+        title.textContent = '⚠ Low Gas';
         title.style.color = 'var(--accent-yellow)';
-        desc.textContent = 'Fuel level <=15% — book a refill!';
+        desc.textContent = 'Gas level <=15% — book a refill!';
         badge.textContent = 'WARNING';
         badge.className = 'card-badge badge-warning';
         card.classList.remove('danger');
@@ -1943,7 +1943,7 @@ function updateSafetyStatus(isLeak, isLowFuel, isEmpty = false) {
         iconI.className = 'fas fa-check-circle';
         title.textContent = 'System Normal';
         title.style.color = 'var(--accent-green)';
-        desc.textContent = 'No gas leak detected • Fuel level adequate';
+        desc.textContent = 'No gas leak detected • Gas level adequate';
         badge.textContent = 'ALL CLEAR';
         badge.className = 'card-badge badge-safe';
         card.classList.remove('danger');
@@ -2064,7 +2064,7 @@ function initCharts() {
                     yAxisID: 'y'
                 },
                 {
-                    label: 'Fuel %',
+                    label: 'Gas %',
                     data: [],
                     borderColor: '#10b981',
                     backgroundColor: 'rgba(16,185,129,0.05)',
@@ -2110,7 +2110,7 @@ function initCharts() {
                 y1: {
                     type: 'linear',
                     position: 'right',
-                    title: { display: true, text: 'Fuel %', color: '#10b981' },
+                    title: { display: true, text: 'Gas %', color: '#10b981' },
                     ticks: { color: '#10b981', font: { size: 10 } },
                     grid: { drawOnChartArea: false },
                     min: 0,
@@ -2126,7 +2126,7 @@ function initCharts() {
         data: {
             labels: [],
             datasets: [{
-                label: 'MQ-2 (ppm)',
+                label: 'MQ-6 (ppm)',
                 data: [],
                 borderColor: '#8b5cf6',
                 backgroundColor: 'rgba(139,92,246,0.1)',
@@ -2679,7 +2679,7 @@ window.LPGDataset = window.LPGDataset || (function () {
     function round2(n) { return Math.round(n * 100) / 100; }
 
     function classifyStage(pct, leak, mq) {
-        if (leak === 1 || mq >= 400) return pct <= 15 ? 'Gas Leak + Low Fuel' : 'Gas Leak Detected';
+        if (leak === 1 || mq >= 400) return pct <= 15 ? 'Gas Leak + Low Gas' : 'Gas Leak Detected';
         if (pct <= 0) return 'Empty (0%)';
         if (pct <= 8) return 'Near Empty';
         if (pct <= 15) return 'Critical (<=15%)';
@@ -2751,15 +2751,15 @@ window.LPGDataset = window.LPGDataset || (function () {
                 if (hour >= 6.5 && hour < 9.0) {
                     deltaKg = -(0.26 + rng() * 0.04); mq = 112 + rng() * 30; action = 'Morning cooking (entering Low 30% stage)';
                 } else if (hour >= 11.25 && hour < 13.0) {
-                    deltaKg = -(0.30 + rng() * 0.04); mq = 105 + rng() * 28; action = 'Midday cooking — crossing 15% Critical Low-Fuel Threshold';
+                    deltaKg = -(0.30 + rng() * 0.04); mq = 105 + rng() * 28; action = 'Midday cooking — crossing 15% Critical Low-Gas Threshold';
                 } else if (hour >= 14.5 && hour < 15.75) {
                     deltaKg = -(0.26 + rng() * 0.04); mq = 98 + rng() * 22; action = 'Afternoon cooking — Near Empty (~5% remaining)';
                 } else if (hour >= 16.25 && hour <= 17.0) {
                     const leakStep = Math.round((hour - 16.25) * 4);
                     if (leakStep === 0) { mq = 420 + rng() * 35; leak = 1; deltaKg = -0.06; action = 'DUAL ALERT: Gas leak detected while cylinder <15%!'; }
-                    else if (leakStep === 1) { mq = 575 + rng() * 35; leak = 1; deltaKg = -0.08; action = 'Peak Dual Alert (575+ ppm + Low Fuel) — Buzzer & Blynk Alert'; }
+                    else if (leakStep === 1) { mq = 575 + rng() * 35; leak = 1; deltaKg = -0.08; action = 'Peak Dual Alert (575+ ppm + Low Gas) — Buzzer & Blynk Alert'; }
                     else if (leakStep === 2) { mq = 230 + rng() * 30; leak = 0; deltaKg = -0.02; action = 'Valve closed & room ventilated — leak cleared'; }
-                    else { mq = 115 + rng() * 15; leak = 0; deltaKg = 0; action = 'Safe ambient air restored — low fuel alert active'; }
+                    else { mq = 115 + rng() * 15; leak = 0; deltaKg = 0; action = 'Safe ambient air restored — low gas alert active'; }
                 } else if (hour >= 17.5 && hour < 18.25) {
                     deltaKg = -0.45; mq = 82 + rng() * 15; action = 'Final flame burn — cylinder reaching 0% Empty';
                 } else if (hour === 18.25 || hour === 18.5) {
